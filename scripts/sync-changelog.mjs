@@ -20,8 +20,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 const PKG = '@n-dx/core'
 const REGISTRY = `https://registry.npmjs.org/${encodeURIComponent(PKG)}`
-const CHANGELOG =
-  'https://raw.githubusercontent.com/en-dash-consulting/n-dx/main/packages/core/CHANGELOG.md'
+const RAW = 'https://raw.githubusercontent.com/en-dash-consulting/n-dx/main/packages'
+const CHANGELOG = `${RAW}/core/CHANGELOG.md`
+// Workspace packages live at packages/<name>/ under this npm scope.
+const SCOPE = '@n-dx/'
 const REPO = 'https://github.com/en-dash-consulting/n-dx'
 const NPM_PAGE = `https://www.npmjs.com/package/${PKG}`
 
@@ -163,6 +165,10 @@ function parseEntry(raw) {
   return {
     // Dependency bumps are real but not news — they'd bury the actual changes.
     isDeps: /^Updated dependencies/i.test(body),
+    // "  - @n-dx/rex@1.0.1" sub-bullets: which packages the bump pulled in.
+    deps: [...body.matchAll(/^\s*-\s+(@[\w.-]+\/[\w.-]+)@(\d+\.\d+\.\d+\S*)\s*$/gm)].map(
+      ([, name, version]) => ({ name, version })
+    ),
     pr,
     prUrl,
     summary: lead === -1 ? '' : blocks[lead].content,
@@ -179,7 +185,8 @@ function parseChangelog(md) {
   const flush = () => {
     if (release && buffer !== null) {
       const entry = parseEntry(buffer)
-      if (!entry.isDeps && entry.summary) release.entries.push({ ...entry, bump })
+      if (entry.isDeps) release.deps.push(...entry.deps)
+      else if (entry.summary) release.entries.push({ ...entry, bump })
     }
     buffer = null
   }
@@ -188,7 +195,7 @@ function parseChangelog(md) {
     const version = line.match(/^## +(\S+)/)
     if (version) {
       flush()
-      release = { version: version[1], entries: [] }
+      release = { version: version[1], entries: [], deps: [] }
       releases.push(release)
       bump = null
       continue
@@ -209,6 +216,40 @@ function parseChangelog(md) {
   flush()
 
   return releases.filter((r) => /^\d+\.\d+\.\d+/.test(r.version))
+}
+
+// @n-dx/core is the umbrella package, so a release can ship real changes while
+// its own CHANGELOG section says only "Updated dependencies" (1.0.1): the notes
+// were written against rex, hench, web… For such a release, borrow the entries
+// from each bumped package's CHANGELOG at the version core pulled in.
+async function inheritEntries(release, cache) {
+  const seen = new Set()
+  const entries = []
+  for (const dep of release.deps) {
+    if (!dep.name.startsWith(SCOPE)) continue
+    const dir = dep.name.slice(SCOPE.length)
+    if (!cache.has(dir)) {
+      cache.set(
+        dir,
+        get(`${RAW}/${dir}/CHANGELOG.md`, 'text')
+          .then(parseChangelog)
+          .catch((err) => {
+            console.warn(`warning: no CHANGELOG for ${dep.name} — ${err.message}`)
+            return []
+          })
+      )
+    }
+    const section = (await cache.get(dir)).find((r) => r.version === dep.version)
+    for (const entry of section?.entries ?? []) {
+      // One changeset that names several packages is repeated in each of their
+      // CHANGELOGs; show it once.
+      const key = `${entry.pr}|${entry.summary}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      entries.push(entry)
+    }
+  }
+  return entries
 }
 
 // ── formatting helpers ─────────────────────────────────────────────────────
@@ -308,7 +349,7 @@ ${bullets}
       </article>`
 }
 
-function buildChangelogPage(releases, early, latest) {
+function buildChangelogPage(releases, early, latest, latestPublished) {
   const headline = truncate(plain(releases[0].entries[0].summary), 150)
 
   return `<!DOCTYPE html>
@@ -458,7 +499,7 @@ function buildChangelogPage(releases, early, latest) {
         <h1 class="display" data-reveal>Every release,<br>in its own words.</h1>
         <p class="lede">
           Release notes for <code>${PKG}</code>, generated from the changesets that shipped each
-          version. Currently on <strong>v${esc(latest)}</strong>, released ${esc(formatDate(releases[0].published))}.
+          version. Currently on <strong>v${esc(latest)}</strong>, released ${esc(formatDate(latestPublished))}.
         </p>
         <div class="cl-hero-links">
           <a href="${NPM_PAGE}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View on npm ↗</a>
@@ -629,6 +670,13 @@ async function main() {
   // A version is only news if npm served it and it carried a user-facing change:
   // the CHANGELOG holds versions that were tagged but never published (0.4.2),
   // and versions whose only entries were dependency bumps (0.2.1).
+  const cache = new Map()
+  for (const r of parsed) {
+    if (published[r.version] && !r.entries.length && r.deps.length) {
+      r.entries = await inheritEntries(r, cache)
+    }
+  }
+
   const releases = parsed
     .filter((r) => published[r.version] && r.entries.length)
     .map((r) => ({
@@ -640,7 +688,7 @@ async function main() {
   if (!releases.length) throw new Error('no releases survived the npm/CHANGELOG intersection')
   if (releases[0].version !== latest) {
     console.warn(
-      `warning: newest documented release is ${releases[0].version} but npm latest is ${latest} — CHANGELOG.md may lag the publish.`
+      `warning: newest documented release is ${releases[0].version} but npm latest is ${latest} — it has no notes in any CHANGELOG yet, so it is listed without them.`
     )
   }
 
@@ -656,7 +704,7 @@ async function main() {
   let index = await readFile(indexPath, 'utf8')
   const eol = eolOf(index)
 
-  index = replaceRegion(index, 'HERO_VERSION', buildHeroPill(releases[0]))
+  index = replaceRegion(index, 'HERO_VERSION', buildHeroPill({ version: latest }))
   index = replaceRegion(index, 'LATEST_RELEASES', buildLatestSection(releases))
   await writeFile(indexPath, index, 'utf8')
 
@@ -664,7 +712,7 @@ async function main() {
   await mkdir(join(ROOT, 'changelog'), { recursive: true })
   await writeFile(
     join(ROOT, 'changelog', 'index.html'),
-    toEol(buildChangelogPage(releases, early, latest), eol),
+    toEol(buildChangelogPage(releases, early, latest, published[latest]), eol),
     'utf8'
   )
 
