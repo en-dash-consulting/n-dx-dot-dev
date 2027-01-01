@@ -137,7 +137,7 @@
       <div class="hero-pill" data-reveal>
 <!-- SYNC:HERO_VERSION:START -->
       <a class="hero-version-pill" href="changelog/">
-        <span class="hero-version-num">v1.0.1</span>
+        <span class="hero-version-num">v1.0.3</span>
         <span class="hero-version-sep">·</span>
         <span>What&rsquo;s new</span>
         <span class="hero-version-arrow" aria-hidden="true">&rarr;</span>
@@ -620,6 +620,18 @@ Actionable tasks (by priority):
       <a href="changelog/" class="btn btn-ghost">Full changelog <span class="arr">&rarr;</span></a>
     </div>
     <div class="release-grid">
+        <a class="release-card" href="changelog/#v1-0-3">
+          <div class="release-card-head">
+            <span class="release-version">1.0.3</span>
+            <span class="release-bump patch">Patch</span>
+          </div>
+          <time class="release-date" datetime="2026-12-30T22:52:55.695Z">Dec 30, 2026</time>
+          <ul class="release-bullets" role="list">
+            <li>Test-only: the Codex scratch integration test retries its temp-dir removal, so a Windows EBUSY no longer fails it.</li>
+            <li>Dependency updates with no intended behavior change.</li>
+          </ul>
+          <span class="release-more">+2 more changes</span>
+        </a>
         <a class="release-card" href="changelog/#v1-0-1">
           <div class="release-card-head">
             <span class="release-version">1.0.1</span>
@@ -643,18 +655,6 @@ Actionable tasks (by priority):
             <li>A project prompt file, .ndx/agent-prompt.md, adds your own instructions to the system prompt of every ndx work run, its…</li>
           </ul>
           <span class="release-more">+28 more changes</span>
-        </a>
-        <a class="release-card" href="changelog/#v0-10-5">
-          <div class="release-card-head">
-            <span class="release-version">0.10.5</span>
-            <span class="release-bump patch">Patch</span>
-          </div>
-          <time class="release-date" datetime="2026-11-25T00:56:55.732Z">Nov 25, 2026</time>
-          <ul class="release-bullets" role="list">
-            <li>ndx analyze --fast no longer checks the npm registry for a newer n-dx, so the static-only batch path (ndx init…</li>
-            <li>n-dx hench record measures Codex assisted-skill usage from cumulative rollout counters and reports unavailable usage…</li>
-          </ul>
-          <span class="release-more">+20 more changes</span>
         </a>
     </div>
   </div>

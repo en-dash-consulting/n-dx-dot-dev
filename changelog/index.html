@@ -16,7 +16,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changelog — n-dx</title>
-<meta name="description" content="Release notes for @n-dx/core. Latest: v1.0.1 — ndx work runs on the Claude CLI can run Bash again when your Claude settings enable sandbox; before, every Bash call failed with sandboxapply…">
+<meta name="description" content="Release notes for @n-dx/core. Latest: v1.0.3 — Test-only: the Codex scratch integration test retries its temp-dir removal, so a Windows EBUSY no longer fails it.">
 <meta name="author" content="En Dash Consulting">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://n-dx.dev/changelog/">
@@ -28,7 +28,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://n-dx.dev/changelog/">
 <meta property="og:title" content="Changelog — n-dx">
-<meta property="og:description" content="Release notes for @n-dx/core. Latest: v1.0.1 — ndx work runs on the Claude CLI can run Bash again when your Claude settings enable sandbox; before, every Bash call failed with sandboxapply…">
+<meta property="og:description" content="Release notes for @n-dx/core. Latest: v1.0.3 — Test-only: the Codex scratch integration test retries its temp-dir removal, so a Windows EBUSY no longer fails it.">
 <meta property="og:image" content="https://n-dx.dev/n-dx-logo.png">
 <meta property="og:image:width" content="300">
 <meta property="og:image:height" content="300">
@@ -38,7 +38,7 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Changelog — n-dx">
-<meta name="twitter:description" content="Release notes for @n-dx/core. Latest: v1.0.1">
+<meta name="twitter:description" content="Release notes for @n-dx/core. Latest: v1.0.3">
 <meta name="twitter:image" content="https://n-dx.dev/n-dx-logo.png">
 <meta name="twitter:image:alt" content="n-dx logo">
 
@@ -139,13 +139,13 @@
 
 <header class="cl-hero">
   <div class="wrap">
-    <div class="bar"><span class="idx">CL</span><span>Changelog</span><span class="ticks"></span><span>v1.0.1</span></div>
+    <div class="bar"><span class="idx">CL</span><span>Changelog</span><span class="ticks"></span><span>v1.0.3</span></div>
     <div class="cl-hero-grid">
       <div>
         <h1 class="display" data-reveal>Every release,<br>in its own words.</h1>
         <p class="lede">
           Release notes for <code>@n-dx/core</code>, generated from the changesets that shipped each
-          version. Currently on <strong>v1.0.1</strong>, released Dec 11, 2026.
+          version. Currently on <strong>v1.0.3</strong>, released Dec 30, 2026.
         </p>
         <div class="cl-hero-links">
           <a href="https://www.npmjs.com/package/@n-dx/core" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View on npm ↗</a>
@@ -158,6 +158,25 @@
   </div>
 </header>
 <main id="main-content" class="cl-main wrap">
+<article class="cl-release" id="v1-0-3">
+        <header class="cl-release-head">
+          <h2 class="cl-version">
+            <a href="#v1-0-3" aria-label="Permalink to 1.0.3">1.0.3</a>
+          </h2>
+          <time class="cl-date" datetime="2026-12-30T22:52:55.695Z">Dec 30, 2026</time>
+          <span class="cl-release-bump patch">Patch</span>
+          <a class="cl-npm-link" href="https://www.npmjs.com/package/@n-dx/core/v/1.0.3" target="_blank" rel="noopener noreferrer">npm ↗</a>
+        </header>
+        <div class="cl-release-body">
+          <ul class="cl-changes" role="list">
+            <li>Test-only: the Codex scratch integration test retries its temp-dir removal, so a Windows <code>EBUSY</code> no longer fails it. <a class="cl-pr" href="https://github.com/en-dash-consulting/n-dx/pull/1259" target="_blank" rel="noopener noreferrer">#1259</a></li>
+            <li>Dependency updates with no intended behavior change. <a class="cl-pr" href="https://github.com/en-dash-consulting/n-dx/pull/1256" target="_blank" rel="noopener noreferrer">#1256</a></li>
+            <li>Test-only: the Codex fork test for a reused parent id keeps its fake CLI running until the session kills it, so the kill cannot spill into the next test file. <a class="cl-pr" href="https://github.com/en-dash-consulting/n-dx/pull/1267" target="_blank" rel="noopener noreferrer">#1267</a></li>
+            <li>Internal: Claude Code now loads the <code>AGENTS.md</code> guidance in the web package&#39;s hub, server, shared and viewer directories. <a class="cl-pr" href="https://github.com/en-dash-consulting/n-dx/pull/1255" target="_blank" rel="noopener noreferrer">#1255</a></li>
+          </ul>
+          <details class="cl-detail"><summary>Full release notes</summary><div class="cl-detail-body"><div class="cl-note"><p class="cl-note-lead">Dependency updates with no intended behavior change.</p><p><code>@anthropic-ai/sdk</code> ^1.20.0 → ^1.24.0 (llm-client, hench), <code>@modelcontextprotocol/sdk</code> ^1.32.2 → ^1.32.3 (rex, sourcevision, web), <code>web-tree-sitter</code> 0.27.2 → 0.27.3 (lang-runtime), and <code>react-router-dom</code> ^7.18.7 → ^7.18.8 and <code>vite</code> ^8.4.1 → ^8.4.5 (graview-face).</p></div></div></details>
+        </div>
+      </article>
 <article class="cl-release" id="v1-0-1">
         <header class="cl-release-head">
           <h2 class="cl-version">
